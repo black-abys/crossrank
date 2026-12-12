@@ -45,14 +45,14 @@ The browser only talks to the Node API. The API embeds the query and calls one P
 Needs Docker, Node 20+, and no API key. The first seed downloads the embedding model (about 30 MB) into `.cache/`.
 
 ```bash
+cp .env.example .env   # then set POSTGRES_PASSWORD, and the same password inside DATABASE_URL
 docker compose up -d
-cp .env.example .env
 npm install
 npm run seed
 npm run dev
 ```
 
-Open [http://127.0.0.1:4318](http://127.0.0.1:4318). The API is on port 4317. Postgres is on port 5433 (`crossrank` / `crossrank`).
+Open [http://127.0.0.1:4318](http://127.0.0.1:4318). The API is on port 4317. Postgres is on port 5433, bound to 127.0.0.1 only, with the password you set in `.env`. The API listens on 127.0.0.1 and refuses cross-origin browser calls unless the origin is listed in `ALLOWED_ORIGINS` (needed only when a deployed client calls it via `VITE_API_URL`).
 
 ```bash
 npm test      # RRF unit tests, catalogue checks, SQL integration test

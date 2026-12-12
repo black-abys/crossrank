@@ -7,7 +7,15 @@ import { preloadModel } from './embed.ts';
 import { searchCatalogue } from './search.ts';
 
 const app = express();
-app.use(cors());
+// Same-origin (the Vite proxy) needs no CORS. Cross-origin callers must be listed in ALLOWED_ORIGINS.
+app.use(
+  cors({
+    origin(origin, callback) {
+      callback(null, !origin || config.allowedOrigins.includes(origin));
+    },
+    methods: ['GET', 'POST'],
+  }),
+);
 app.use(express.json({ limit: '32kb' }));
 
 let embeddingReady = providerName() === 'openai';
@@ -100,8 +108,8 @@ function clampLimit(value: unknown): number {
   return Math.max(1, Math.min(20, Math.round(parsed)));
 }
 
-app.listen(config.port, '0.0.0.0', () => {
-  console.log(`Crossrank API on http://127.0.0.1:${config.port}`);
+app.listen(config.port, config.host, () => {
+  console.log(`Crossrank API on http://${config.host}:${config.port}`);
 });
 
 void preloadModel()
